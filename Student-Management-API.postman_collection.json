@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "Student Management API",
+    "description": "Postman collection for the Student Management REST API (Spring Boot, ArrayList storage).\nBase URL: http://localhost:8080\nRun the requests in order 1 -> 5 (start the application first). Each request has a test script that checks the expected status code.\nTip: the data lives in memory, so restart the app (or run request 5) before running the whole collection again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Add Student (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Response contains the new student\", function () { var j = pm.response.json(); pm.expect(j.id).to.eql(1); pm.expect(j.name).to.eql(\"Nusrat Jahan\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "description": "Adds a new student. Expected: 201 Created with the saved student. Sending the same ID again returns 409 Conflict; invalid data returns 400 Bad Request.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"name\": \"Nusrat Jahan\",\n  \"email\": \"nusrat.jahan@example.com\",\n  \"department\": \"ICT\",\n  \"semester\": \"3rd Semester\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2. Get All Students (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is an array with at least one student\", function () { var j = pm.response.json(); pm.expect(j).to.be.an(\"array\"); pm.expect(j.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "description": "Returns all students as a JSON array. Expected: 200 OK (empty array [] if no students exist)."
+      }
+    },
+    {
+      "name": "3. Get Student by ID (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Returned student has ID 1\", function () { pm.expect(pm.response.json().id).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/students/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "students",
+            "1"
+          ]
+        },
+        "description": "Returns the student with ID 1. Expected: 200 OK. If the ID does not exist: 404 Not Found."
+      }
+    },
+    {
+      "name": "4. Update Student (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Student was updated\", function () { var j = pm.response.json(); pm.expect(j.name).to.eql(\"Nusrat Jahan Mim\"); pm.expect(j.semester).to.eql(\"4th Semester\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/students/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "students",
+            "1"
+          ]
+        },
+        "description": "Updates all fields of student ID 1. Expected: 200 OK with the updated student. If the ID does not exist: 404 Not Found; invalid data: 400 Bad Request.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nusrat Jahan Mim\",\n  \"email\": \"nusrat.mim@example.com\",\n  \"department\": \"ICT\",\n  \"semester\": \"4th Semester\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Delete Student (DELETE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Success message returned\", function () { pm.expect(pm.response.json().message).to.include(\"deleted successfully\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/students/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "students",
+            "1"
+          ]
+        },
+        "description": "Deletes student ID 1. Expected: 200 OK with a success message. If the ID does not exist: 404 Not Found."
+      }
+    }
+  ]
+}
